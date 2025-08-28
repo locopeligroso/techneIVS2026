@@ -74,7 +74,7 @@ function applyMaps(mat, mapsObj, group) {
     if (prop && tex && prop in mat) {
       mat[prop] = tex
 
-      // 🔹 Gestione speciale per aoMap
+      // 🔹 Ambient Occlusion
       if (prop === 'aoMap') {
         mat.aoMapIntensity = group?.aoMapIntensity ?? 1
         if (!mat.userData?.hasUV2) {
@@ -84,10 +84,16 @@ function applyMaps(mat, mapsObj, group) {
         }
       }
 
-      // 🔹 Gestione speciale per displacementMap
+      // 🔹 Displacement
       if (prop === 'displacementMap') {
         mat.displacementScale = group?.displacementScale ?? 0.05
         mat.displacementBias = group?.displacementBias ?? 0
+      }
+
+      // 🔹 Alpha map
+      if (prop === 'alphaMap') {
+        mat.transparent = true
+        mat.alphaTest = group?.alphaTest ?? 0.5 // per scartare pixel completamente trasparenti
       }
     }
   })
@@ -101,18 +107,23 @@ function applyScalars(mat, group) {
       continue
     if (!(key in mat)) continue
 
+    // Colori
     if (key.endsWith('Color')) {
       try {
         mat[key] = new Color(val)
       } catch {}
       continue
     }
+
+    // Normal scale
     if (key === 'normalScale' || key === 'clearcoatNormalScale') {
       if (Array.isArray(val) && val.length >= 2)
         mat[key] = new Vector2(val[0], val[1])
       else if (typeof val === 'number') mat[key] = new Vector2(val, val)
       continue
     }
+
+    // Iridescence range
     if (
       key === 'iridescenceThicknessRange' &&
       Array.isArray(val) &&
@@ -121,10 +132,17 @@ function applyScalars(mat, group) {
       mat[key] = [val[0], val[1]]
       continue
     }
+
+    // Opacità
+    if (key === 'opacity') {
+      mat.transparent = true
+      mat[key] = val
+      continue
+    }
+
     mat[key] = val
   }
 }
-
 export default function useAutoMaterials() {
   const { textures } = useAssets()
 

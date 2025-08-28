@@ -1,62 +1,85 @@
-import React from 'react'
+import React, { useMemo } from 'react'
+import { Instances, Instance } from '@react-three/drei'
 import Cubo from './Cubo'
+import useAutoMaterials from '../../customHooks/useAutoMaterials'
+import useAssets from '../../customHooks/useAssets'
+import * as THREE from 'three'
 
-/**
- * Griglia di cubi (8x6, ecc.)
- * Ogni cubo è 0.5 di lato (di default) e la distanza tra i centri è definita da `spacing`.
- *
- * Props:
- * - nodes: GLTF nodes (richiesto)
- * - rows: numero di righe (default 6)
- * - cols: numero di colonne (default 8)
- * - spacing: distanza tra i cubi (default 0.5)
- * - cubeSize: lato del cubo (default 0.5) - utile per calcolare il plane opzionale
- * - origin: posizione del gruppo [x,y,z] (default [0, 1, -3.75])
- * - baseHeight: offset in altezza della prima riga (default 0.25)
- */
 export default function CubeGrid({
-  nodes,
   rows = 6,
   cols = 8,
   spacing = 0.5,
   cubeDimensions = [spacing, spacing, spacing],
-  origin = [0, 1, -3.75],
+  origin = [0, 0.5, 0],
   rotationY = 0,
   baseHeight = 0.25,
-  hasPlant = false,
+  hasPlant = true,
 }) {
-  const halfCols = (cols - 1) / 2
+  const {
+    models: { elements },
+  } = useAssets()
+  const { nodes } = elements
+  const { basementConcreteMaterial } = useAutoMaterials()
+
+  const halfCols = (cols - 1) * 0.5
+
+  // precalcolo posizioni
+  const gridPositions = useMemo(() => {
+    return Array.from({ length: rows }).flatMap((_, row) =>
+      Array.from({ length: cols }).map((_, col) => ({
+        key: `${row}-${col}`,
+        x: (col - halfCols) * spacing,
+        y: baseHeight + row * spacing,
+        z: 0,
+      })),
+    )
+  }, [rows, cols, spacing, baseHeight, halfCols])
+
+  const extraRowPositions = useMemo(() => {
+    return Array.from({ length: cols }).map((_, col) => ({
+      key: `extra-${col}`,
+      x: (col - halfCols) * spacing,
+      y: baseHeight - spacing,
+      z: 0,
+    }))
+  }, [cols, spacing, baseHeight, halfCols])
 
   return (
     <group position={origin} rotation={[0, rotationY, 0]}>
-      {/* Griglia */}
-      {Array.from({ length: rows }).flatMap((_, row) =>
-        Array.from({ length: cols }).map((_, col) => {
-          const x = (col - halfCols) * spacing
-          const y = baseHeight + row * spacing
-          const z = 0
-          return (
-            <Cubo
-              key={`${row}-${col}`}
+      {/* Istanza cubi base */}
+      <Instances
+        limit={rows * cols}
+        geometry={nodes.cubo_50cm.geometry}
+        material={basementConcreteMaterial}
+        castShadow
+        receiveShadow
+      >
+        {gridPositions.map(({ key, x, y, z }) =>
+          hasPlant ? (
+            <Cubo key={key} position={[x, y, z]} nodes={nodes} hasPlant />
+          ) : (
+            <Instance
+              key={key}
               position={[x, y, z]}
-              nodes={nodes}
-              hasPlant={hasPlant}
+              rotation={[Math.PI / 2, 0, 0]}
+              scale={0.01}
             />
-          )
-        }),
-      )}
+          ),
+        )}
+      </Instances>
 
-      {Array.from({ length: cols }).map((_, col) => {
-        const x = (col - halfCols) * spacing
-        const y = baseHeight - spacing // sotto la prima riga
-        const z = 0
-        return (
-          <mesh key={`extra-${col}`} position={[x, y, z]}>
-            <boxGeometry args={cubeDimensions} />
-            <meshStandardMaterial />
-          </mesh>
-        )
-      })}
+      {/* Riga extra sotto */}
+      <Instances
+        limit={cols}
+        geometry={new THREE.BoxGeometry(...cubeDimensions)}
+        material={basementConcreteMaterial}
+        castShadow
+        receiveShadow
+      >
+        {extraRowPositions.map(({ key, x, y, z }) => (
+          <Instance key={key} position={[x, y, z]} />
+        ))}
+      </Instances>
     </group>
   )
 }

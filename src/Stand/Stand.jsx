@@ -1,66 +1,75 @@
-import useAssets from '../customHooks/useAssets'
-import CubeGrid from './Elements/CubeGrid'
+import { useControls } from 'leva'
+import useAutoMaterials from '../customHooks/useAutoMaterials'
+import Desk from './Elements/Desk'
+import Person01 from './People/Person01'
+import Tavolo from './Elements/Tavolo'
+import GridWalls from './GridWalls'
+import Cabinet from './Elements/Cabinet'
+import Bar from './Elements/Bar'
 
 export default function Stand() {
-  const {
-    models: { elements },
-  } = useAssets()
-
-  const { nodes } = elements
+  /* const { pX, pZ, rY } = useControls('people', {
+    pX: { value: 0, max: 6, min: -6, step: 0.1 },
+    pZ: { value: 0, max: 6, min: -6, step: 0.1 },
+    rY: { value: 0, max: Math.PI * 2, min: 0, step: 0.1 },
+  }) */
 
   return (
     <>
-      <CubeGrid nodes={nodes} rows={6} cols={13} origin={[0.75, 0.5, -3.75]} />
-      <CubeGrid
-        nodes={nodes}
-        rows={4}
-        cols={13}
-        origin={[0.75, 0.5, -3.75 + 0.5]}
-      />
+      <Desk />
+      <Bar />
+      <Cabinet />
 
-      <CubeGrid
-        nodes={nodes}
-        rows={6}
-        cols={15}
-        origin={[-3.75, 0.5, 0.25]}
-        rotationY={Math.PI * 0.5}
-        hasPlant={false}
-      />
-      <CubeGrid
-        nodes={nodes}
-        rows={6}
-        cols={1}
-        origin={[-3.75, 0.5, -3.75]}
-        rotationY={Math.PI * 0.5}
-      />
+      <GridWalls />
 
-      <CubeGrid nodes={nodes} rows={6} cols={6} origin={[-2.5, 0.5, 3.75]} />
-      <CubeGrid nodes={nodes} rows={4} cols={6} origin={[2.5, 0.5, 3.75]} />
-      <CubeGrid
-        nodes={nodes}
-        rows={6}
-        cols={8}
-        origin={[1.25, 0.5, 1.5]}
-        rotationY={Math.PI * 0.5}
-      />
+      <Floor />
 
-      <CubeGrid
-        nodes={nodes}
-        rows={4}
-        cols={8}
-        origin={[3.75, 0.5, -1]}
-        rotationY={Math.PI * 0.5}
-      />
+      <People />
 
-      <mesh position={[-3, 1.75, -3]}>
-        <boxGeometry args={[1, 3.5, 2]} />
-        <meshStandardMaterial />
+      <Tavolo position={[1.5, 0, -1.25]} />
+      <Tavolo position={[-0.5, 0, -1.5]} />
+
+      {/* valvole */}
+      {/* <mesh position={[2.5, 0.6, 1.5]} castShadow>
+        <boxGeometry args={[0.3, 1.2, 0.3]} />
+        <meshStandardMaterial color="#cccccc" />
       </mesh>
-
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
-        <planeGeometry args={[8, 8]} />
-        <meshStandardMaterial color="#ffffff" />
+      <mesh position={[2.5, 0.6, 1]} castShadow>
+        <boxGeometry args={[0.3, 1.2, 0.3]} />
+        <meshStandardMaterial color="#cccccc" />
       </mesh>
+      <mesh position={[2.5, 0.6, 0.5]} castShadow>
+        <boxGeometry args={[0.3, 1.2, 0.3]} />
+        <meshStandardMaterial color="#cccccc" />
+      </mesh> */}
+    </>
+  )
+}
+
+function Floor() {
+  const { basementConcreteMaterial } = useAutoMaterials()
+
+  return (
+    <mesh
+      rotation={[-Math.PI * 0.5, 0, 0]}
+      position={[0, 0, 0]}
+      receiveShadow
+      material={basementConcreteMaterial}
+    >
+      <planeGeometry args={[8, 8]} />
+    </mesh>
+  )
+}
+
+function People() {
+  return (
+    <>
+      <Person01 position={[-2.75, 0, 1]} rotation={[0, 0, 0]} />
+      <Person01 position={[-2.75, 0, 2.5]} rotation={[0, 0, 0]} />
+
+      {/* Ingressi */}
+      <Person01 position={[0, 0, 5]} rotation={[0, Math.PI * 0.5, 0]} />
+      <Person01 position={[5, 0, 2.5]} rotation={[0, Math.PI, 0]} />
     </>
   )
 }

@@ -46,7 +46,7 @@ function useTextures() {
   useMemo(() => {
     texturesArray.forEach((tex, i) => {
       if (!tex) return
-      tex.flipY = true
+      tex.flipY = false
       const targetProp = resolveMaterialProp(textureEntries[i].mapKey)
       if (targetProp === 'map') {
         tex.colorSpace = SRGBColorSpace

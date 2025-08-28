@@ -1,36 +1,56 @@
-import { useControls } from 'leva'
+import { useMemo, useState } from 'react'
+import Pianta01 from './Piante/Pianta01'
+import Pianta02 from './Piante/Pianta02'
+import Pianta03 from './Piante/Pianta03'
+import Pianta04 from './Piante/Pianta04'
 
-export default function Pianta({ nodes }) {
-  const { posY } = useControls('Pianta', {
-    posY: { value: 0, min: -1, max: 1, step: 0.001 },
-  })
+export default function Pianta({
+  position = [0, -0.25, 0],
+  rotation = [0, 0, 0],
+  randomizeRotation = true,
 
-  return (
-    <>
-      <group
-        name="Diffenbachia___Vbvisual"
-        rotation={[Math.PI / 2, 0, 0]}
-        position={[0, posY, 0]}
-        scale={0.006}
-      >
-        <mesh
-          name="vb_Dieffenbachia_1"
-          castShadow
-          receiveShadow
-          geometry={nodes.vb_Dieffenbachia_1.geometry}
-          position={[0.15, -0.531, -22.084]}
-          rotation={[0, 0, 0.611]}
-        />
-        <mesh
-          name="vb_Pot_Ton_2_05"
-          castShadow
-          receiveShadow
-          geometry={nodes.vb_Pot_Ton_2_05.geometry}
-          position={[-0.271, 0.711, -2.377]}
-          rotation={[0, 0, 1.911]}
-          scale={[1, 1, 0.625]}
-        />
-      </group>
-    </>
+  // scale per-modello
+  scale01 = 0.09,
+  scale02 = 0.03,
+  scale03 = 0.15,
+  scale04 = 0.2,
+  scale05 = 0.09,
+
+  // 👉 ora è obbligatorio che arrivi da fuori
+  modelIndex = 0,
+}) {
+  const [randomYaw] = useState(() => Math.random() * Math.PI * 2)
+
+  const finalRot = useMemo(
+    () => [
+      rotation[0],
+      rotation[1] + (randomizeRotation ? randomYaw : 0),
+      rotation[2],
+    ],
+    [rotation, randomizeRotation, randomYaw],
   )
+
+  switch (modelIndex) {
+    case 0:
+      return (
+        <Pianta01 position={position} rotation={finalRot} scale={scale01} />
+      )
+    case 1:
+      return (
+        <Pianta02 position={position} rotation={finalRot} scale={scale02} />
+      )
+    case 2:
+      return (
+        <Pianta03 position={position} rotation={finalRot} scale={scale03} />
+      )
+    case 3:
+      return (
+        <Pianta04 position={position} rotation={finalRot} scale={scale04} />
+      )
+    case 4:
+    default:
+      return (
+        <Pianta01 position={position} rotation={finalRot} scale={scale05} />
+      )
+  }
 }

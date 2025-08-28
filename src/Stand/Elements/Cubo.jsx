@@ -1,18 +1,56 @@
-import { useEffect, useMemo, useState } from 'react'
+// Cubo.jsx
+import { useEffect, useMemo, useState, useRef } from 'react'
 import * as THREE from 'three'
+import { useThree } from '@react-three/fiber'
 import Pianta from './Pianta'
 
-export default function Cubo({ nodes, position = [0, 0, 0], hasPlant }) {
-  const [insidePlant, setInsidePlant] = useState(null)
+function BoundingHelper({ size = 0.01, onHitTest, onNoHit }) {
+  const ref = useRef()
+  const { scene } = useThree()
 
   useEffect(() => {
-    setInsidePlant(Math.floor(Math.random() * 5)) // 0..4
-  }, [])
+    if (!ref.current) return
 
-  const innerHeight = useMemo(() => 0.2 + Math.random() * (0.45 - 0.2), [])
+    ref.current.updateWorldMatrix(true, true)
+    const box1 = new THREE.Box3().setFromObject(ref.current)
 
-  const COLORS = ['#2ecc71', '#e74c3c', '#3498db', '#f1c40f', '#9b59b6']
+    let hitTest = false
+    scene.traverse((child) => {
+      if (child === ref.current) return
+      if (child.isMesh && child.name === 'test') {
+        child.updateWorldMatrix(true, true)
+        const box2 = new THREE.Box3().setFromObject(child)
+        if (box1.intersectsBox(box2)) {
+          hitTest = true
+        }
+      }
+    })
 
+    if (hitTest && onHitTest) onHitTest()
+    if (!hitTest && onNoHit) onNoHit()
+  }, [scene, onHitTest, onNoHit])
+
+  return (
+    <mesh ref={ref} visible={false}>
+      <boxGeometry args={[size, size, size]} />
+      <meshBasicMaterial visible={false} />
+    </mesh>
+  )
+}
+
+export default function Cubo({
+  nodes,
+  position = [0, 0, 0],
+  hasPlant, // prop iniziale
+}) {
+  // stato pianta: parte "sospeso" per evitare flicker
+  const [plantEnabled, setPlantEnabled] = useState(null)
+  const [plantIndex, setPlantIndex] = useState(null)
+
+  // scegli l'indice random UNA VOLTA qui (0..4)
+  const randomIndex = useMemo(() => Math.floor(Math.random() * 5), [])
+
+  // materiali / dati
   const matOuter = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
@@ -23,15 +61,6 @@ export default function Cubo({ nodes, position = [0, 0, 0], hasPlant }) {
     [],
   )
 
-  const matInner = useMemo(() => {
-    const idx = insidePlant ?? 0
-    return new THREE.MeshStandardMaterial({
-      color: COLORS[idx],
-      metalness: 0,
-      roughness: 0.9,
-    })
-  }, [insidePlant])
-
   const pillars = [
     { name: 'pilastro', pos: [24.06, -24.06, 0], rot: [0, 0, 0] },
     { name: 'pilastro_2', pos: [-24.06, -24.06, 0], rot: [0, 0, -Math.PI / 2] },
@@ -41,8 +70,7 @@ export default function Cubo({ nodes, position = [0, 0, 0], hasPlant }) {
 
   return (
     <group position={position}>
-      <Pianta nodes={nodes} />
-      {/* Cubo base (lato 0.5) */}
+      {/* Cubo base */}
       <mesh
         name="cubo_50cm"
         geometry={nodes.cubo_50cm.geometry}
@@ -66,19 +94,20 @@ export default function Cubo({ nodes, position = [0, 0, 0], hasPlant }) {
         ))}
       </mesh>
 
-      {hasPlant && (
-        <>
-          {insidePlant !== null && (
-            <mesh
-              position={[0, -0.25 + innerHeight / 2, 0]}
-              castShadow
-              receiveShadow
-              material={matInner}
-            >
-              <boxGeometry args={[0.2, innerHeight, 0.2]} />
-            </mesh>
-          )}
-        </>
+      <BoundingHelper
+        size={0.49}
+        onHitTest={() => {
+          setPlantEnabled(true)
+          setPlantIndex(0) // Pianta01
+        }}
+        onNoHit={() => {
+          setPlantEnabled(!!hasPlant)
+          setPlantIndex(hasPlant ? randomIndex : null)
+        }}
+      />
+
+      {plantEnabled === true && plantIndex !== null && (
+        <Pianta modelIndex={plantIndex} />
       )}
     </group>
   )
