@@ -25,7 +25,7 @@ function RightWall() {
         width={1.5}
         height={1}
         depth={0.1}
-        videoSrc="./video.mp4"
+        videoSrc="./Adipec2024.mp4"
         position={[-1.25, 2, -3]}
         rotation={[0, 0, 0]}
       />
@@ -57,7 +57,7 @@ function DeskWall() {
         width={1}
         height={1}
         depth={0.1}
-        videoSrc="./video.mp4"
+        videoSrc="./def-post-04.mp4"
         position={[-3.5, 2, 2.5]}
         rotation={[0, Math.PI * 0.5, 0]}
       />
@@ -65,7 +65,7 @@ function DeskWall() {
         width={1}
         height={2}
         depth={0.1}
-        videoSrc="./video.mp4"
+        videoSrc="./videoTotale.mp4"
         position={[-3.5, 2, 1]}
         rotation={[0, Math.PI * 0.5, 0]}
       />
@@ -73,7 +73,7 @@ function DeskWall() {
         width={1}
         height={1}
         depth={0.1}
-        videoSrc="./video.mp4"
+        videoSrc="./01-Green Building.mp4"
         position={[-3.5, 2, -0.5]}
         rotation={[0, Math.PI * 0.5, 0]}
       />
@@ -161,7 +161,7 @@ function FrontWall() {
         width={1}
         height={1}
         depth={0.1}
-        videoSrc="./video.mp4"
+        videoSrc="./07-CNC Department.mp4"
         position={[1.5, 2, 2.5]}
         rotation={[0, Math.PI * 0.5, 0]}
       />

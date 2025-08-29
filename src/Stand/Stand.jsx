@@ -29,8 +29,7 @@ export default function Stand() {
       <Tavolo position={[1.5, 0, -1.25]} />
       <Tavolo position={[-0.5, 0, -1.5]} />
 
-      {/* valvole */}
-      {/* <mesh position={[2.5, 0.6, 1.5]} castShadow>
+      <mesh position={[2.5, 0.6, 1.5]} castShadow>
         <boxGeometry args={[0.3, 1.2, 0.3]} />
         <meshStandardMaterial color="#cccccc" />
       </mesh>
@@ -41,7 +40,7 @@ export default function Stand() {
       <mesh position={[2.5, 0.6, 0.5]} castShadow>
         <boxGeometry args={[0.3, 1.2, 0.3]} />
         <meshStandardMaterial color="#cccccc" />
-      </mesh> */}
+      </mesh>
     </>
   )
 }

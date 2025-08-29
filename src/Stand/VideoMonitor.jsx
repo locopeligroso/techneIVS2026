@@ -6,7 +6,7 @@ const VideoMonitor = forwardRef(function VideoMonitor(
     width = 1,
     height = 2,
     depth = 0.1,
-    videoSrc = '/video.mp4',
+    videoSrc = '/Adipec2024.mp4',
     color = '#000000',
     position = [0, 0, 0],
     rotation = [0, 0, 0],
@@ -84,7 +84,7 @@ const VideoMonitor = forwardRef(function VideoMonitor(
         {videoTexture ? (
           <meshBasicMaterial map={videoTexture} toneMapped={false} />
         ) : (
-          <meshStandardMaterial color="black" /> // fallback nero se non caricato
+          <meshStandardMaterial color="black" />
         )}
       </mesh>
     </group>

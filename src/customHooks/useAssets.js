@@ -1,48 +1,35 @@
 // /hooks/useAssets.js
-import { useMemo } from 'react'
+import { useMemo, useEffect } from 'react'
 import { useTexture, useGLTF, useProgress } from '@react-three/drei'
 import { SRGBColorSpace } from 'three'
 import { sourceList } from '../sources'
 import { resolveMaterialProp } from './materialMaps'
 
-/**
- * Carica tutte le texture dai gruppi materiale
- * - textures[materialName][mapKey] = THREE.Texture
- * - sRGB solo per le color map
- * - flipY = false per compatibilità con GLTF
- */
-function useTextures() {
+function useTextures({ enablePreload = false } = {}) {
   const textureEntries = useMemo(() => {
     const out = []
     for (const materialName of Object.keys(sourceList)) {
       const group = sourceList[materialName]
-      if (group?.type === 'gltf') continue // skip modelli flat
-
+      if (group?.type === 'gltf') continue
       for (const key of Object.keys(group)) {
         const item = group[key]
         if (!item?.path || !item?.type) continue
         if (['jpg', 'jpeg', 'png', 'webp', 'ktx2'].includes(item.type)) {
-          out.push({
-            materialName,
-            mapKey: key,
-            path: item.path,
-          })
+          out.push({ materialName, mapKey: key, path: item.path })
         }
       }
     }
     return out
   }, [])
 
-  const texturesArray = useTexture(
-    textureEntries.length ? textureEntries.map((e) => e.path) : [],
-  )
+  const texturesArray = useTexture(textureEntries.map((e) => e.path))
 
-  // Preload
-  useMemo(() => {
+  // ✅ Preload opzionale e post-mount (non prima del fallback)
+  useEffect(() => {
+    if (!enablePreload) return
     textureEntries.forEach((e) => useTexture.preload(e.path))
-  }, [textureEntries])
+  }, [enablePreload, textureEntries])
 
-  // Configura ogni texture
   useMemo(() => {
     texturesArray.forEach((tex, i) => {
       if (!tex) return
@@ -54,7 +41,6 @@ function useTextures() {
     })
   }, [texturesArray, textureEntries])
 
-  // Raggruppa per materiale
   return useMemo(() => {
     const grouped = {}
     textureEntries.forEach((entry, i) => {
@@ -66,10 +52,6 @@ function useTextures() {
   }, [texturesArray, textureEntries])
 }
 
-/**
- * Carica tutti i modelli flat (type: 'gltf') dal sourceList
- * - models[modelName] = GLTFResult
- */
 export function useModels() {
   const sources = useMemo(() => {
     return Object.entries(sourceList)
@@ -82,7 +64,6 @@ export function useModels() {
     true,
   )
 
-  // 🔑 Fix automatico UV → UV2
   useMemo(() => {
     modelsArray.forEach((gltf) => {
       gltf.scene.traverse((child) => {
@@ -101,11 +82,8 @@ export function useModels() {
   )
 }
 
-/**
- * Hook principale: raccoglie textures + models + progress
- */
-export default function useAssets() {
-  const textures = useTextures()
+export default function useAssets(opts = {}) {
+  const textures = useTextures(opts) // <— niente preload di default
   const models = useModels()
   const progress = useProgress()
   return { textures, models, progress }
